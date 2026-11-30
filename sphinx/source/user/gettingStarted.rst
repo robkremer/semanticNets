@@ -91,8 +91,10 @@ Open **Semantic Nets** as you would any app, or double-click a model
 
 The **Help** menu has this guide. **About Semantic Nets** (on the Mac, first
 in the **Semantic Nets** menu -- the **Python** menu, when it's run from its
-source; elsewhere, last in the **Help** menu) shows its version, the people,
-reasoner engines, libraries and tools it's made with, and their licences.
+source; elsewhere, last in the **Help** menu) shows its version and when it
+was built (in your local time; "Running from source" when it's run from its
+source), the people, reasoner engines, libraries and tools it's made with, and
+their licences.
 
 The program keeps its settings in *~/.sn/prefs.xml* (see :doc:`files`), and its log
 -- worth a look if something goes wrong -- in *~/Library/Logs/Semantic Nets*

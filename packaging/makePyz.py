@@ -5,7 +5,8 @@ already have Python. Run it with::
 
   python3.14 SemanticNets-1.0.pyz [file ...]       (or: ... --selftest)
 
-It holds the sn and util packages (pure Python) and their data, and the
+It holds the sn and util packages (pure Python) and their data -- with
+sn/build.json, when it was made, for the About box (see util.buildInfo) -- and the
 bundled plugins (plugins/: see bundledPlugins.py), but not their
 compiled dependencies: the person running it needs Python 3.14, with Tk, and
 ``pip install -r packaging/requirements.txt`` (clingo, ...). Its launcher says so
@@ -59,7 +60,9 @@ def main() -> None:
   shutil.rmtree(STAGE, ignore_errors=True)
   shutil.copytree(os.path.join(SRC, "sn"), os.path.join(STAGE, "sn"), ignore=ignore)
   shutil.copytree(os.path.join(UTILS, "util"), os.path.join(STAGE, "util"), ignore=ignore)
-  sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+  sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), UTILS]
+  from util import buildInfo
+  buildInfo.stamp(os.path.join(STAGE, "sn")) # (when it was built, for the About box: see sn.view.graphics.aboutBox.built())
   import bundledPlugins
   for file, path in bundledPlugins.files(os.path.join(ROOT, "plugins")):
     os.makedirs(os.path.dirname(os.path.join(STAGE, "plugins", path)), exist_ok=True)

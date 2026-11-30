@@ -24,7 +24,8 @@ Semantic Nets' About box (see *showAbout()*): "About Semantic Nets", first in
 the app's own menu on the Mac -- the packaged app's, and when it's run from
 source (where Tk's own would show Python's) -- and last in the Help menu
 elsewhere (see *util.aboutDialog.installAbout()*, called by
-*guiApp.Application*).
+*guiApp.Application*). Under the version, it says when this Semantic Nets
+was built (see *built()*), and what Python and Tk it runs with.
 
 What it acknowledges is *credits()*: the people, the reasoner engines, the
 libraries and the tools. The licences' texts that don't come with the
@@ -41,10 +42,13 @@ Created on Nov 9, 2026
 '''
 from __future__ import annotations
 import importlib.resources
+import os
 import platform
+import sys
 import tkinter as tk
 from typing import Optional
 import sn
+from util import buildInfo
 from util.aboutDialog import AboutDialog, Credit, showAbout as _showAbout
 from util.platformSupport import MAC
 
@@ -76,6 +80,25 @@ def licence(name:str) -> Optional[str]:
   '''
   data = resource("licences", name)
   return data.decode("utf-8").replace("\r\n", "\n") if data is not None else None
+
+def packaged() -> bool:
+  '''
+  :returns: Whether this is a packaged Semantic Nets -- an app (made with
+    PyInstaller: see packaging/semanticNets.spec) or the .pyz (see
+    packaging/makePyz.py) -- not run from its source: if so, the build
+    stamped it with its date and time (see *built()*).
+  '''
+  return bool(getattr(sys, "frozen", False)) or os.path.isfile(os.path.dirname(os.path.dirname(os.path.abspath(sn.__file__))))
+
+def built() -> str:
+  '''
+  :returns: When this Semantic Nets was built, for the About box: eg, "Built
+    2026-11-30 10:04 MST", in the local time; or "Running from source" (see
+    *util.buildInfo.builtText()*). The apps and the .pyz have the time in
+    sn/build.json, written when they're made (see packaging/semanticNets.spec
+    and packaging/makePyz.py); the source doesn't.
+  '''
+  return buildInfo.builtText("sn")
 
 def tkVersion(root:Optional[tk.Misc]=None) -> str:
   '''
@@ -161,6 +184,6 @@ def showAbout(parent:Optional[tk.Misc]=None) -> AboutDialog:
   :returns: The About box.
   '''
   return _showAbout(parent, sn.NAME, version=sn.VERSION, icon=resource("icon.png"),
-                    details=[f"Python {platform.python_version()}, Tk {tkVersion(parent)}"],
+                    details=[built(), f"Python {platform.python_version()}, Tk {tkVersion(parent)}"],
                     copyright=COPYRIGHT, url=URL, intro=INTRO, sections=credits(parent),
                     licence="MIT", licenceText=licence("semanticNets.txt"))
