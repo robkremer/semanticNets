@@ -21,8 +21,9 @@ need the com.apple.security.cs.disable-library-validation entitlement. It bundle
                 app starts;
   - help/       the HTML documentation (built by the "doc" target), for the Help menu.
 
-and the metadata of the libraries it includes (for the About box: their
-versions and licences).
+the metadata of the libraries it includes (for the About box: their
+versions and licences), and sn/build.json: when it was built (for the About
+box too: see util.buildInfo).
 
 .. codeauthor:: Rob Kremer <robkremer@me.com>
 '''
@@ -79,6 +80,11 @@ def _requirements(*names:str) -> list[str]:
   return ret
 for dist in _requirements("requirements.txt", "requirements-nemo.txt"):
   datas += copy_metadata(dist, recursive=True)
+
+# When it was built, for the About box (see sn.view.graphics.aboutBox.built()):
+# written in the build's work folder, not the source, which has none.
+from util import buildInfo
+datas.append((buildInfo.stamp(os.path.join(workpath, "stamp")), "sn"))
 
 # The bundled plugins: as files (they're imported from their installed copies,
 # in ~/.sn/plugins, not from the app): see bundledPlugins.py.

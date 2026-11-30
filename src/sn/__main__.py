@@ -8,7 +8,8 @@ with each reasoner engine (in the apps, every one they include; else, every
 one installed) and checks the conclusions -- and asks one that can explain why
 one holds -- and installs the bundled plugins (in a scratch folder), imports
 all their modules, and makes a model with each (see *selftestPlugins()*), and
-checks the About box has its icon and licences (see *selftestAbout()*) -- as
+checks the About box has its icon and licences, and (in the apps and the
+.pyz) the build's date and time (see *selftestAbout()*) -- as
 the "app" and "pyz" ant targets, and the Build workflow, do after a build.
 It exits with 0 if all's well, and 1 if not.
 
@@ -68,7 +69,9 @@ def selftestAbout() -> list[str]:
   '''
   Check the About box has what it shows (see *sn.view.graphics.aboutBox*):
   its icons (its own, and the windows' smaller ones) and the licences that come
-  with the program (package data); and, in the apps, every library they
+  with the program (package data); in the apps and the .pyz, when they were
+  built (the build's stamp: see *util.buildInfo*, packaging/semanticNets.spec
+  and packaging/makePyz.py); and, in the apps, every library they
   include (each credit with a Python distribution, but the engines they use
   from the computer), with its licence's text -- from its metadata, which
   the build must include (see packaging/semanticNets.spec).
@@ -78,10 +81,14 @@ def selftestAbout() -> list[str]:
   from sn.view.graphics import aboutBox
   from sn.model.reasoner import ENGINES
   from util.aboutDialog import installed, licenceTexts
+  from util import buildInfo
   missing = [] if aboutBox.resource("icon.png") else ["the About box's icon"]
   missing += [f"the windows' icon {name}" for name in ("icon-64.png", "icon-32.png") if not aboutBox.resource(name)]
   missing += [f"the licence {name}" for name in ("semanticNets.txt", "python.txt", "tcl-tk.txt", "nemo.txt")
               if not aboutBox.licence(name)]
+  print(buildInfo.builtText("sn"))
+  if aboutBox.packaged() and buildInfo.builtAt("sn") is None:
+    missing.append(f"the build's date and time (sn/{buildInfo.FILE})")
   if getattr(sys, "frozen", False):
     external = {e.package for e in ENGINES.values() if not e.bundled}
     for _heading, credits in aboutBox.credits():

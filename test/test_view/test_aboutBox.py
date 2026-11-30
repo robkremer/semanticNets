@@ -21,10 +21,10 @@
 #################################################################################
 '''
 The About box (*sn.view.graphics.aboutBox*): its licences' texts and icon are
-there (and Semantic Nets' own is the LICENSE file's); it acknowledges every
-reasoner engine and every library the apps include (with their dependencies);
-and "About Semantic Nets" is in the menus -- the app's own menu on the Mac,
-the Help menu elsewhere.
+there (and Semantic Nets' own is the LICENSE file's); it says when it was
+built; it acknowledges every reasoner engine and every library the apps
+include (with their dependencies); and "About Semantic Nets" is in the
+menus -- the app's own menu on the Mac, the Help menu elsewhere.
 
 Created on Nov 9, 2026
 
@@ -117,6 +117,18 @@ class TestCredits(unittest.TestCase):
       if c.dist is None:
         self.assertTrue(c.licence or c.licenceText or c.name.startswith(("Brian", "Claude")), c.name)
 
+  def test0300built(self):
+    'It says when this Semantic Nets was built, in the local time -- as the apps and the .pyz are stamped when they\'re made -- or that it\'s run from its source, which has no stamp.'
+    from unittest import mock
+    from datetime import datetime, timezone
+    from util import buildInfo
+    self.assertFalse(aboutBox.packaged())
+    self.assertIsNone(buildInfo.read("sn"), "the source has no build stamp (sn/build.json is only in the apps and the .pyz)")
+    self.assertEqual(aboutBox.built(), buildInfo.FROM_SOURCE)
+    when = datetime(2026, 11, 30, 10, 4, tzinfo=timezone.utc)
+    with mock.patch.object(buildInfo, "read", return_value={"built": when.isoformat()}):
+      self.assertEqual(aboutBox.built(), f"Built {buildInfo.timeText(when)}")
+
 class TestAboutBox(unittest.TestCase):
 
   @classmethod
@@ -165,11 +177,20 @@ class TestAboutBox(unittest.TestCase):
       self.assertEqual(menu.entrycget(menu.index(tk.END), "label"), label) #type: ignore[arg-type]
 
   def test0200shows(self):
-    'It shows Semantic Nets\' name, version, and licence first; with clingo\'s, read from its metadata, when it\'s installed.'
+    'It shows Semantic Nets\' name, version, when it was built, and its licence first; with clingo\'s, read from its metadata, when it\'s installed.'
     self.app.showAbout()
     d = AboutDialog.current
     assert d is not None
     self.assertEqual(d.title(), f"About {sn.NAME}")
+    labels = []
+    todo:list[tk.Misc] = [d]
+    while todo:
+      w = todo.pop()
+      todo += w.winfo_children()
+      if w.winfo_class() == "TLabel":
+        labels.append(str(w.cget("text")))
+    for text in (sn.NAME, f"Version {sn.VERSION}", aboutBox.built()):
+      self.assertIn(text, labels)
     self.assertEqual(d.licences[0].name, sn.NAME)
     self.assertIn("MIT License", d.licenceView.get("1.0", tk.END))
     names = [c.name for c in d.licences]
